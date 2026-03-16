@@ -12,4 +12,7 @@ Feature: Obtener lista de usuarios
     Then status 200
     And match response.usuarios != null
     * def email = response.usuarios[1].email
-    * print email
+    * def id = response.usuarios[1]._id
+    #Valida que la cantidad de usuarios coincida con 'quantidadde'
+    * def listaUsuarios = response.usuarios
+    And match response.quantidade == karate.sizeOf(listaUsuarios)

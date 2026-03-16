@@ -16,8 +16,9 @@ Feature: Crear usuario
     * set bodyPostUsuario.administrador = '<administrador>'
     When method POST
     Then status 201
-    And match response.message == "Cadastro realizado com sucesso"
     * def id = response._id
+    And match response.message == "Cadastro realizado com sucesso"
+    And match id != null
     Examples:
       | nome   | email       | password | administrador |
       | Tester | randomEmail | test001  | true          |
@@ -37,4 +38,90 @@ Feature: Crear usuario
       | nome   | email            | password | administrador |
       | Tester | getUsuario.email | test001  | true          |
 
+  Scenario Outline: Crear usuario con email inválido
+    Given path '/usuarios'
+    And request bodyPostUsuario
+    * set bodyPostUsuario.nome = '<nome>'
+    * set bodyPostUsuario.email = '<email>'
+    * set bodyPostUsuario.password = '<password>'
+    * set bodyPostUsuario.administrador = '<administrador>'
+    When method POST
+    Then status 400
+    And match response.email == "email deve ser um email válido"
+    Examples:
+      | nome   | email        | password | administrador |
+      | Tester | tester@email | test001  | true          |
+
+  Scenario Outline: Crear usuario sin nome
+    Given path '/usuarios'
+    And request bodyPostUsuario
+    * set bodyPostUsuario.nome = '<nome>'
+    * set bodyPostUsuario.email = <email>
+    * set bodyPostUsuario.password = '<password>'
+    * set bodyPostUsuario.administrador = '<administrador>'
+    When method POST
+    Then status 400
+    And match response.nome == "nome não pode ficar em branco"
+    Examples:
+      | nome | email       | password | administrador |
+      |      | randomEmail | test001  | true          |
+
+  Scenario Outline: Crear usuario sin email
+    Given path '/usuarios'
+    And request bodyPostUsuario
+    * set bodyPostUsuario.nome = '<nome>'
+    * set bodyPostUsuario.email = '<email>'
+    * set bodyPostUsuario.password = '<password>'
+    * set bodyPostUsuario.administrador = '<administrador>'
+    When method POST
+    Then status 400
+    And match response.email == "email não pode ficar em branco"
+    Examples:
+      | nome   | email | password | administrador |
+      | Tester |       | test001  | true          |
+
+  Scenario Outline: Crear usuario sin password
+    Given path '/usuarios'
+    And request bodyPostUsuario
+    * set bodyPostUsuario.nome = '<nome>'
+    * set bodyPostUsuario.email = <email>
+    * set bodyPostUsuario.password = '<password>'
+    * set bodyPostUsuario.administrador = '<administrador>'
+    When method POST
+    Then status 400
+    And match response.password == "password não pode ficar em branco"
+    Examples:
+      | nome   | email       | password | administrador |
+      | Tester | randomEmail |          | true          |
+
+  Scenario Outline: Crear usuario sin administrador
+    Given path '/usuarios'
+    And request bodyPostUsuario
+    * set bodyPostUsuario.nome = '<nome>'
+    * set bodyPostUsuario.email = <email>
+    * set bodyPostUsuario.password = '<password>'
+    * set bodyPostUsuario.administrador = '<administrador>'
+    When method POST
+    Then status 400
+    And match response.administrador == "administrador deve ser 'true' ou 'false'"
+    Examples:
+      | nome   | email       | password | administrador |
+      | Tester | randomEmail | test001  |               |
+
+  Scenario Outline: Crear usuario con valores nulos
+    Given path '/usuarios'
+    And request bodyPostUsuario
+    * set bodyPostUsuario.nome = <nome>
+    * set bodyPostUsuario.email = <email>
+    * set bodyPostUsuario.password = <password>
+    * set bodyPostUsuario.administrador = <administrador>
+    When method POST
+    Then status 400
+    And match response.nome == "nome deve ser uma string"
+    And match response.email == "email deve ser uma string"
+    And match response.password == "password deve ser uma string"
+    And match response.administrador == "administrador deve ser 'true' ou 'false'"
+    Examples:
+      | nome | email | password | administrador |
+      | null | null  | null     | null          |
 
