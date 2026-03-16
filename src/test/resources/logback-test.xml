@@ -1,0 +1,22 @@
+<configuration>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Silenciar Thymeleaf -->
+    <logger name="org.thymeleaf" level="ERROR"/>
+
+    <!-- Reducir logs de Spring si aparecen -->
+    <logger name="org.springframework" level="ERROR"/>
+
+    <!-- Karate logs -->
+    <logger name="com.intuit.karate" level="DEBUG"/>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+
+</configuration>
